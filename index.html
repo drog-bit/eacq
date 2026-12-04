@@ -1,0 +1,1411 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Интернет-эквайринг — материалы для команды</title>
+<style>
+  :root {
+    --bg: #f6f6f7;
+    --surface: #ffffff;
+    --text: #17171a;
+    --muted: #71717a;
+    --border: #e7e7ea;
+    --accent: #ffdd2d;
+    --accent-ink: #17171a;
+    --code-bg: #f2f2f4;
+    --mark-bg: #ffe98a;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    --shadow-hover: 0 6px 20px rgba(0, 0, 0, 0.07);
+    --radius: 14px;
+    --sidebar-w: 260px;
+    color-scheme: light;
+  }
+  html[data-theme="dark"] {
+    --bg: #0f0f12;
+    --surface: #19191d;
+    --text: #f1f1f3;
+    --muted: #9a9aa4;
+    --border: #27272e;
+    --code-bg: #202026;
+    --mark-bg: #6b5a00;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-hover: 0 6px 20px rgba(0, 0, 0, 0.5);
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection { background: var(--accent); color: var(--accent-ink); }
+  mark { background: var(--mark-bg); color: inherit; border-radius: 3px; padding: 0 2px; }
+
+  a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible, textarea:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 2px;
+  }
+
+  .layout { display: flex; min-height: 100vh; }
+
+  .sidebar {
+    width: var(--sidebar-w);
+    flex: none;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 20px 16px;
+    border-right: 1px solid var(--border);
+    background: var(--surface);
+    overflow: hidden;
+  }
+  html[data-theme="dark"] .sidebar {
+    background: #333333;
+  }
+
+  .brand { display: flex; align-items: center; text-decoration: none; padding: 0 4px; }
+  .brand .logo { height: 54px; width: auto; display: block; }
+  html[data-theme="light"] .logo--dark { display: none; }
+  html[data-theme="dark"] .logo--light { display: none; }
+
+  .search { position: relative; }
+  .search__icon {
+    position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
+    color: var(--muted); pointer-events: none; display: grid; place-items: center;
+  }
+  .search input {
+    width: 100%; height: 38px; padding: 0 32px 0 34px;
+    border: 1px solid var(--border); border-radius: 10px;
+    background: var(--bg); color: var(--text);
+    font: inherit; font-size: 13.5px;
+    transition: border-color .15s, background .15s;
+  }
+  .search input::placeholder { color: var(--muted); }
+  .search input:focus { border-color: transparent; background: var(--surface); }
+  .search input::-webkit-search-cancel-button { display: none; }
+  .search__clear {
+    position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+    width: 26px; height: 26px; border: 0; border-radius: 7px;
+    background: transparent; color: var(--muted);
+    font-size: 17px; line-height: 1; cursor: pointer;
+    display: none; place-items: center;
+  }
+  .search__clear:hover { background: var(--code-bg); color: var(--text); }
+  .search.has-value .search__clear { display: grid; }
+
+  .history {
+    display: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: var(--shadow-hover);
+    overflow: hidden;
+    margin-top: -8px;
+  }
+  .history.show { display: block; }
+  .history__head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 12px 4px; font-size: 11px; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .history__clear {
+    font: inherit; font-size: 11px; text-transform: none; letter-spacing: 0;
+    border: 0; background: transparent; color: var(--muted); cursor: pointer;
+    padding: 0; text-decoration: underline;
+  }
+  .history__clear:hover { color: var(--text); }
+  .history__item {
+    display: block; width: 100%; text-align: left;
+    font: inherit; font-size: 13px;
+    padding: 7px 12px; border: 0; background: transparent;
+    color: var(--text); cursor: pointer;
+  }
+  .history__item:hover { background: var(--code-bg); }
+
+  .side-nav {
+    display: flex; flex-direction: column; gap: 2px;
+    overflow-y: auto;
+    margin: 0 -6px;
+    padding: 0 6px;
+    flex: 1;
+    scrollbar-width: thin;
+  }
+  .side-nav::-webkit-scrollbar { width: 6px; }
+  .side-nav::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  .side-nav a {
+    font-size: 13.5px; font-weight: 500;
+    color: var(--muted); text-decoration: none;
+    padding: 8px 11px; border-radius: 9px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    transition: background .15s, color .15s;
+  }
+  .side-nav a:hover { background: var(--code-bg); color: var(--text); }
+  .side-nav a.active { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+
+  .sidebar__bottom {
+    border-top: 1px solid var(--border);
+    padding-top: 14px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .icon-btn {
+    width: 36px; height: 36px; flex: none;
+    display: grid; place-items: center;
+    border: 1px solid var(--border); border-radius: 10px;
+    background: var(--surface); color: var(--text); cursor: pointer;
+    transition: background .15s;
+  }
+  .icon-btn:hover { background: var(--code-bg); }
+
+  .content { flex: 1; min-width: 0; }
+  .container { max-width: 980px; margin: 0 auto; padding: 0 32px; }
+
+  .menu-btn { display: none; }
+
+  .hero { padding: 44px 0 4px; }
+  .hero h1 {
+    margin: 0 0 8px;
+    font-size: clamp(26px, 5vw, 38px);
+    letter-spacing: -0.02em; line-height: 1.15;
+  }
+  .hero p { margin: 0; color: var(--muted); font-size: 15.5px; max-width: 660px; }
+
+  .results {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    margin-top: 22px; font-size: 13.5px; color: var(--muted);
+  }
+  .results strong { color: var(--text); }
+  .results__clear {
+    font: inherit; font-size: 13px;
+    padding: 5px 10px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--surface);
+    color: var(--text); cursor: pointer;
+  }
+  .results__clear:hover { background: var(--code-bg); }
+
+  .empty-state { padding: 30px 0; color: var(--muted); font-size: 14.5px; }
+
+  .section { margin-top: 40px; scroll-margin-top: 24px; }
+  .section h2 {
+    display: flex; align-items: center; gap: 10px;
+    margin: 0 0 16px;
+    font-size: 20px; font-weight: 700; letter-spacing: -0.01em;
+  }
+  .section h2::before {
+    content: ""; width: 8px; height: 8px; border-radius: 50%;
+    background: var(--accent); flex: none;
+  }
+
+  /* ── Сетка карточек: 4 колонки ── */
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+  /* ── Процедуры: 2 колонки ── */
+  #procedures .cards { grid-template-columns: repeat(2, 1fr); }
+  .cards--wide { grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+    transition: border-color .15s, box-shadow .15s, transform .15s;
+  }
+  .card--link { display: block; text-decoration: none; color: inherit; }
+  .card--link:hover {
+    border-color: var(--accent);
+    box-shadow: var(--shadow-hover);
+    transform: translateY(-2px);
+  }
+
+  .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .card-title { font-weight: 600; font-size: 15px; }
+  .card-arrow { color: var(--muted); font-size: 14px; flex: none; transition: transform .15s, color .15s; }
+  .card--link:hover .card-arrow { transform: translate(2px, -2px); color: var(--text); }
+  .card-desc { margin: 6px 0 0; font-size: 14px; color: var(--muted); white-space: pre-line; }
+
+  .card-desc a, .faq-answer a { color: inherit; text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 2px; }
+
+  .badge {
+    flex: none; padding: 2px 8px; border-radius: 999px;
+    background: var(--accent); color: var(--accent-ink);
+    font-size: 11px; font-weight: 600;
+  }
+
+  .template-text {
+    margin: 12px 0;
+    padding: 12px 14px;
+    background: var(--code-bg);
+    border-radius: 10px;
+    font-size: 13.5px; line-height: 1.55;
+    white-space: pre-wrap; word-break: break-word;
+    max-height: 340px; overflow: auto;
+  }
+
+  .copy-btn {
+    font: inherit; font-size: 13px; font-weight: 500;
+    padding: 7px 12px; border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface); color: var(--text);
+    cursor: pointer; transition: background .15s, border-color .15s;
+  }
+  .copy-btn:hover { background: var(--code-bg); }
+  .copy-btn.copied { border-color: var(--accent); }
+
+  /* ── Кнопка копирования заголовка (иконка) ── */
+  .copy-title-btn {
+    flex: none;
+    width: 28px; height: 28px;
+    display: grid; place-items: center;
+    padding: 0;
+    border: 1px solid var(--border); border-radius: 7px;
+    background: var(--surface); color: var(--muted);
+    cursor: pointer;
+    transition: background .15s, border-color .15s, color .15s;
+  }
+  .copy-title-btn:hover { background: var(--code-bg); color: var(--text); border-color: var(--accent); }
+  .copy-title-btn.copied { border-color: var(--accent); color: var(--text); }
+  .copy-title-btn svg { display: block; }
+
+  .empty { color: var(--muted); font-size: 14px; margin: 0; }
+
+  .faq { display: grid; gap: 10px; }
+  .faq-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .faq-item summary {
+    list-style: none; cursor: pointer;
+    position: relative;
+    padding: 14px 46px 14px 16px;
+    font-weight: 600; font-size: 14.5px;
+  }
+  .faq-item summary::-webkit-details-marker { display: none; }
+  .faq-item summary::after {
+    content: "+";
+    position: absolute; right: 16px; top: 50%; transform: translateY(-50%);
+    color: var(--muted); font-size: 20px; font-weight: 400; line-height: 1;
+    transition: color .15s;
+  }
+  .faq-item[open] summary::after { content: "–"; color: var(--text); }
+  .faq-item[open] summary { border-bottom: 1px solid var(--border); }
+  .faq-answer {
+    padding: 14px 16px;
+    font-size: 14px;
+    white-space: pre-line;
+  }
+
+  .footer { margin-top: 56px; border-top: 1px solid var(--border); }
+  .footer__inner { padding: 22px 0 42px; color: var(--muted); font-size: 13px; }
+  .footer p { margin: 0 0 6px; }
+  .footer code {
+    background: var(--code-bg); padding: 1px 6px; border-radius: 5px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+  }
+
+  .totop {
+    position: fixed; right: 22px; bottom: 22px; z-index: 25;
+    width: 42px; height: 42px; border-radius: 50%;
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    display: none; place-items: center; cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+  }
+  .totop.show { display: grid; }
+  .totop:hover { background: var(--code-bg); }
+
+  .backdrop {
+    position: fixed; inset: 0; z-index: 40;
+    background: rgba(0, 0, 0, 0.45);
+    display: none;
+  }
+
+  /* ── Тосты ── */
+  .toast {
+    position: fixed;
+    right: 22px; bottom: 22px;
+    z-index: 60;
+    max-width: 320px;
+    padding: 12px 16px;
+    background: var(--surface);
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+    box-shadow: var(--shadow-hover);
+    font-size: 13.5px;
+    color: var(--text);
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: opacity .25s ease, transform .25s ease;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+
+  .token-gen { display: grid; gap: 16px; }
+  .token-gen .field label {
+    display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;
+  }
+  .token-gen textarea, .token-gen input[type="text"] {
+    width: 100%; font: inherit; font-size: 13.5px;
+    padding: 10px 12px;
+    border: 1px solid var(--border); border-radius: 10px;
+    background: var(--surface); color: var(--text);
+    resize: vertical;
+  }
+  .token-gen textarea { min-height: 180px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; line-height: 1.5; }
+  .token-gen textarea::placeholder, .token-gen input::placeholder { color: var(--muted); }
+  .token-gen .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn-primary {
+    font: inherit; font-size: 14px; font-weight: 600;
+    padding: 10px 18px; border-radius: 10px;
+    border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink);
+    cursor: pointer; transition: filter .15s;
+  }
+  .btn-primary:hover { filter: brightness(0.95); }
+  .token-gen .result {
+    background: var(--code-bg); border-radius: 10px;
+    padding: 12px 14px; font-size: 13.5px;
+    word-break: break-all;
+  }
+  .token-gen .result strong { display: block; margin-bottom: 4px; }
+  .token-gen .result pre { margin: 8px 0 0; white-space: pre-wrap; word-break: break-all; font-size: 12.5px; }
+  .token-gen details { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .token-gen details summary {
+    cursor: pointer; padding: 10px 14px; font-size: 13px; font-weight: 600;
+    background: var(--surface);
+  }
+  .token-gen .process {
+    margin: 0; padding: 12px 14px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12.5px; white-space: pre-wrap; word-break: break-all;
+    background: var(--code-bg);
+  }
+  .token-gen .error { color: #d33; }
+  html[data-theme="dark"] .token-gen .error { color: #ff8a8a; }
+
+  @media (max-width: 900px) {
+    .sidebar {
+      position: fixed; z-index: 50;
+      top: 0; bottom: 0; left: 0;
+      transform: translateX(-105%);
+      transition: transform .25s ease;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.25);
+      width: 280px;
+    }
+    .sidebar.open { transform: translateX(0); }
+    .backdrop.show { display: block; }
+
+    .container { padding: 0 20px; }
+
+    .menu-btn {
+      display: grid; place-items: center;
+      position: fixed; left: 16px; top: 16px; z-index: 30;
+      width: 40px; height: 40px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      cursor: pointer; box-shadow: var(--shadow);
+    }
+    .hero { padding-top: 76px; }
+    .section { scroll-margin-top: 16px; }
+  }
+
+  @media (max-width: 720px) {
+    .cards { grid-template-columns: 1fr; }
+    #procedures .cards { grid-template-columns: 1fr; }
+    .toast { right: 12px; left: 12px; bottom: 12px; max-width: none; }
+  }
+
+  @media print {
+    .sidebar, .totop, .results, .copy-btn, .copy-title-btn, .menu-btn, .backdrop, .toast { display: none !important; }
+    .layout { display: block; }
+    .container { max-width: none; padding: 0; }
+    body { background: #fff; color: #000; }
+    .card, .faq-item { box-shadow: none; break-inside: avoid; }
+    .template-text { max-height: none; overflow: visible; }
+  }
+</style>
+</head>
+<body>
+
+<script>
+const DATA = {
+  heroTitle: "Интернет-эквайринг",
+  heroSubtitle: "Материалы для работяг из скилл-команды М-Сегмента: вики, база знаний, процедуры, шаблоны ответов и ответы на частые вопросы.",
+
+  brand: {
+    logoLight: "https://cdn.tbank.ru/static/pfa-multimedia/images/ed62434c-f486-441f-9545-767dc7a3303a.svg",
+    logoDark:  "https://cdn.tbank.ru/static/pfa-multimedia/images/e888870a-f15a-4684-968e-256ad5694e46.svg"
+  },
+
+  sections: [
+    {
+      id: "wiki",
+      title: "Вики",
+      type: "link",
+      items: [
+        { title: "Цифровой рубль", url: "https://wiki.tcsbank.ru/pages/viewpage.action?pageId=5494317019", description: "Информация по приему оплаты через ЦР в ИЭ" },
+        { title: "Сертификаты МинЦифры", url: "https://wiki.tcsbank.ru/pages/viewpage.action?pageId=8507449076#851697306229e51c17b3564da591dfeccac33a8d9b", description: "Информация о сертах МЦ и как их установить" },
+        { title: "Новый раздел Операции", url: "https://wiki.tcsbank.ru/pages/viewpage.action?pageId=7077091298", description: "Информация о новом разделе Операции в ИЭ." },
+        { title: "Тестовая среда", url: "https://wiki.tcsbank.ru/pages/viewpage.action?pageId=6958211193", description: "Информация по тестовой среде" },
+        { title: "Как отключить Т-Пей", url: "https://wiki.tcsbank.ru/pages/viewpage.action?pageId=3491085161", description: "Больше инфа для ПМа, просто чтобы под рукой была" },
+        { title: "Ролевая модель ИЭ", url: "https://wiki.tcsbank.ru/pages/viewpage.action?pageId=1658503534", description: "Что за роли и с чем их едят" },
+        { title: "Предавторизация 30 дней", url: "https://wiki.tcsbank.ru/pages/viewpage.action?pageId=4575511722", description: "Инфа по предавторизации (холд больше 7 дней)" },
+        { title: "A2C", url: "https://wiki.tcsbank.ru/pages/viewpage.action?pageId=311457677", description: "Информация по терминалам A2C" },
+        { title: "С2А", url: "https://wiki.tcsbank.ru/pages/viewpage.action?pageId=607482792", description: "Информация по терминалам С2А" },
+        { title: "Частые выплаты", url: "https://wiki.tcsbank.ru/pages/viewpage.action?pageId=5340955526", description: "Выплаты раз в 1 час/3 часа" },
+        { title: "Редкие выплаты", url: "https://wiki.tcsbank.ru/pages/viewpage.action?pageId=6715117574", description: "Выплаты раз неделю/2 недели/месяц" },
+        { title: "Вики MEACQ", url: "https://wiki.tcsbank.ru/display/MEACQ/MEacq+Home", description: "Вики нашей команды, ничего интересного..." },
+        { title: "Регламент с рисками", url: "https://wiki.tcsbank.ru/pages/viewpage.action?pageId=2454022771#2454022771688fa16faa7345119e5d7e77e5ded8c1", description: "Описано как работать с рисками и какие согласования можно направить им. Полезно ознакомиться" },
+        { title: "Иностранные платежи CloudPayments", url: "https://wiki.tcsbank.ru/pages/viewpage.action?pageId=5699985127", description: "Информация о том как принимать оплату с зарубежных карт" },
+        { title: "Синхронные и асинхронные уведомления", url: "https://wiki.tcsbank.ru/pages/viewpage.action?pageId=3056731414", description: "Виды нотификаций и их отличия" },
+        { title: "SberPay", url: "https://wiki.tcsbank.ru/display/ACQIT/%5BALT%5D+SberPay+NEW", description: "Информация с вики альтов (техники)" },
+        { title: "СБП", url: "https://wiki.tcsbank.ru/pages/viewpage.action?pageId=8295410382", description: "Информация с вики альтов (техники)" },
+        { title: "AlfaPay", url: "https://wiki.tcsbank.ru/display/ACQIT/%5BALT%5D+AlfaPay+NEW#8438462616be4b473f68e64ac0bb06eff8dd233ab9", description: "Информация с вики альтов (техники)" },
+        { title: "MirPay", url: "https://wiki.tcsbank.ru/display/ACQIT/%5BALT%5D+MirPay+NEW", description: "Информация с вики альтов (техники)" },
+        { title: "Цифровой рубль", url: "https://wiki.tcsbank.ru/pages/viewpage.action?pageId=8734338137", description: "Информация с вики альтов (техники)" },
+        { title: "Долями", url: "https://wiki.tcsbank.ru/display/ACQIT/%5BALT%5D+BNPL+NEW", description: "Информация с вики альтов (техники)" },
+        { title: "Т-Рассрочка", url: "https://wiki.tcsbank.ru/pages/viewpage.action?pageId=8776562918", description: "Информация с вики альтов (техники)" }
+      ]
+    },
+    {
+      id: "API_doc",
+      title: "Разделы API",
+      type: "link",
+      items: [
+        { title: "Чек-лист для приема платежей", url: "https://developer.tbank.ru/eacq/intro/#%D1%87%D0%B5%D0%BA-%D0%BB%D0%B8%D1%81%D1%82-%D0%B4%D0%BB%D1%8F-%D0%BF%D1%80%D0%B8%D0%B5%D0%BC%D0%B0-%D0%BF%D0%BB%D0%B0%D1%82%D0%B5%D0%B6%D0%B5%D0%B9", description: "Для удобства, можно менеджеров ориентировать сюда" },
+        { title: "Раздел с Токеном", url: "https://developer.tbank.ru/eacq/intro/developer/token", description: "Подробности по формированию токена" },
+        { title: "Уведомления", url: "https://developer.tbank.ru/eacq/intro/developer/notification/", description: "Подробности по нотификациям/уведомлениям/web-hook/пушки" },
+        { title: "Цифровой рубль", url: "https://developer.tbank.ru/eacq/scenarios/payments/nonPCI/digital-ruble/", description: "Подробности по приему оплаты через ЦР в ИЭ" },
+        { title: "СБП", url: "https://developer.tbank.ru/eacq/scenarios/payments/nonPCI/sbp/", description: "Подробности по приему оплаты через СБП" },
+        { title: "Работа с чеками", url: "https://developer.tbank.ru/eacq/scenarios/fiscalization/", description: "Подробности по кассам" },
+        { title: "Тестовая среда", url: "https://developer.tbank.ru/eacq/intro/errors/test", description: "" },
+        { title: "Возмещения и реестры", url: "https://developer.tbank.ru/eacq/intro/refunds", description: "Информация по отображению в реестрах" },
+        { title: "Отмена и возврат платежа", url: "https://developer.tbank.ru/eacq/scenarios/cancel_confirm/", description: "Описание как проводить отмену платежа и возврат платежа" },
+        { title: "Метод GetState", url: "https://developer.tbank.ru/eacq/api/get-state", description: "Метод проверки статуса платежа" },
+        { title: "Метод Init", url: "https://developer.tbank.ru/eacq/api/init", description: "Метод создания платежа" },
+        { title: "Метод Cancel", url: "https://developer.tbank.ru/eacq/api/cancel", description: "Метод отмены платежа" },
+        { title: "Справочник статусов", url: "https://developer.tbank.ru/eacq/intro/developer/operation-statuses", description: "Информация о статусах платежей" },
+        { title: "Своя платежная форма", url: "https://developer.tbank.ru/eacq/scenarios/payments/PCI_DSS/", description: "Информация по настройке своей платежной формы" },
+        { title: "Платежная форма банка", url: "https://developer.tbank.ru/eacq/scenarios/payments/nonPCI/", description: "Информация по настройке платежной формы Т-Банка" }
+      ]
+    },
+    {
+      id: "knowledge-base",
+      title: "База знаний",
+      type: "link",
+      items: [
+        { title: "Новый раздел Операции", url: "https://twork.tbank.ru/nitro/apps/workspace/knowledge-base/subsection/2fec0779-703c-4f5d-a9cb-d9976d71abf2/article/13f79401-c5ff-4f60-8bc9-442a1749a726", description: "Инфа по новому разделу Операции" },
+        { title: "Чеки коррекции Т-Чеки", url: "https://twork.tbank.ru/nitro/apps/workspace/knowledge-base/subsection/2fec0779-703c-4f5d-a9cb-d9976d71abf2/article/da4d5bc5-d36a-4ca0-b34b-60c11c2ed948", description: "Тут есть шаблон чеков, который можно направить клиенту" },
+        { title: "Кастомизация ПФ", url: "https://twork.tbank.ru/nitro/apps/workspace/knowledge-base/subsection/2fec0779-703c-4f5d-a9cb-d9976d71abf2/article/1c0e2470-6d03-4f5a-9f3a-ae801d3b5ecc", description: "Сюда можно направить менеджеров/ПМов по изменению ПФ" },
+        { title: "Т-Кат новая админка", url: "https://twork.tbank.ru/nitro/apps/workspace/knowledge-base/subsection/2fec0779-703c-4f5d-a9cb-d9976d71abf2/article/e2bee61d-9274-4c0a-81a0-60fda1d31c49", description: "Описание нашей новой админки (Т-Кат)" },
+        { title: "Статусы платежей", url: "https://twork.tbank.ru/nitro/apps/workspace/knowledge-base/subsection/2fec0779-703c-4f5d-a9cb-d9976d71abf2/article/2b6de996-6b98-4bbe-aba1-36ca809c1be7", description: "Описание статусов заказа на русском языке" }
+      ]
+    },
+    {
+      id: "t-help",
+      title: "Т-Помощь",
+      type: "link",
+      items: [
+        { title: "Отличия магазинов в ИЭ", url: "https://www.tbank.ru/business/help/business-payments/internet-acquiring/how-use/store/?card=q2", description: "Описано отличие магазинов ВС и ИМ" },
+        { title: "Онлайн кассы", url: "https://www.tbank.ru/business/help/business-payments/internet-acquiring/kassa/how-connect/?card=options", description: "Какие кассы есть и описание, что это" },
+        { title: "Как подключить кассу", url: "https://www.tbank.ru/business/help/business-payments/internet-acquiring/kassa/how-connect/?card=q1", description: "Описано как подключить кассу" },
+        { title: "Уведомления", url: "https://www.tbank.ru/business/help/business-payments/internet-acquiring/how-use/store/?card=q10", description: "Как подключить уведомления" },
+        { title: "Как и зачем тестировать оплату", url: "https://www.tbank.ru/business/help/business-payments/internet-acquiring/how-involve/integrate/?card=q16", description: "Информация про тесты" },
+        { title: "Как сделать возврат в Интернет-эквайринге", url: "https://www.tbank.ru/business/help/business-payments/internet-acquiring/how-use/accept-payment/?card=return-customer-money", description: "Информация про возврат" },
+        { title: "Условия для подключения Интернет-эквайринга", url: "https://www.tbank.ru/business/help/business-payments/internet-acquiring/how-work/working-conditions/", description: "Условия для подключения, запрещённые товары и т.д." },
+        { title: "Платежная форма Т-Банк", url: "https://www.tbank.ru/business/help/business-payments/internet-acquiring/how-involve/payment-form/", description: "Описание нашей ПФ и варианты кастомизации" },
+        { title: "Неверный токен", url: "https://www.tbank.ru/business/help/business-payments/internet-acquiring/how-involve/integrate/?card=token", description: "Информация по ошибке формирования токена. Подробностей там немного, но для общей линии подойдет" }
+      ]
+    },
+    {
+      id: "novosti",
+      title: "Новости",
+      type: "link",
+      items: [
+        { title: "Отключение старого виджета", url: "https://twork.tbank.ru/nitro/apps/workspace/feed/publication?id=3797e8b9-7996-465e-ae0b-ae857f99371b", description: "Описание о отключении старого виджета" },
+        { title: "Отключения обязательного тестирования платежей", url: "https://twork.tbank.ru/nitro/apps/workspace/feed/publication?id=6a7c857f314b297916387788", description: "Прохождение тестов в ИЭ стало необязательным" },
+        { title: "Отключение Конструктора сайтов", url: "https://twork.tbank.ru/nitro/apps/workspace/feed/publication?id=8d5974af-cff5-4618-8b59-07adb1368185", description: "Можно посмотреть какие альтернативы есть и проверить путь клиента" }
+      ]
+    },
+    {
+      id: "procedures",
+      title: "Процедуры",
+      type: "text",
+      items: [
+        { title: "Подключить Интернет-Эквайринг", description: "Подать заявку на Интернет-эквайринг" },
+        { title: "Претензия по Интернет-эквайрингу", description: "Основная процедура для передаче запроса техникам ИЭ или БЭК" },
+        { title: "Механизм работы тарифов ИЭ", description: "Какие комиссии, как списываем, инфа по ставкам" },
+        { title: "Как выставить и оплатить счет ИЭ", description: "Инфа по выставлению счета" },
+        { title: "Как выставить счет ИЭ через МП", description: "Инфа по выставлению счета в МП" },
+        { title: "Интернет-эквайринг. Мобильное приложение", description: "Инфа по МП ИЭ" },
+        { title: "Многоразовые ссылки", description: "Инфа по многоразовым ссылкам" },
+        { title: "Заявка на установку формы оплаты", description: "Передать заявку инжам, чтобы помогли установить модуль CMS" },
+        { title: "Изменение данных ИЭ", description: "Как изменить данные по ИЭ и при необходимости передать запрос в нужный отдел" },
+        { title: "Запрос документов интернет-магазина", description: "Передать запрос в риски" },
+        { title: "Получение статического QR. EACQ", description: "Получить статику, если клиент просит" },
+        { title: "Сложные продукты ИЭ", description: "Передать запрос на подключение мультирасчетов" },
+        { title: "Изменить финансовые или географические лимиты ИЭ", description: "Изменить лимит по ИЭ, передача запроса в риски" },
+        { title: "Скорректировать ставку ИЭ", description: "В случае если в разделе Тарифы ставка 3.19%" },
+        { title: "Запрос согласования по мерчанту", description: "Передать запрос на согласование различных функций" },
+        { title: "Подключить автоплатеж ИЭ", description: "Передать запрос на риски для подключения автоплатежа" },
+        { title: "Активация магазина ИЭ", description: "Если магазин в статусе «Ожидает активации»" },
+        { title: "Единое возмещение по СБП", description: "Информация по возмещениям с СБП" },
+        { title: "Мгновенные выплаты", description: "Информация по МВ и передача запроса в БЭК/техникам" },
+        { title: "Иностранные карты от CloudPayments", description: "Зарубежные карты, иностранные" },
+        { title: "Облачные онлайн-кассы для интернет-эквайринга", description: "Описание облачных касс и их нюансы, ссылки на партнёров" },
+        { title: "Чеки Т-Бизнеса", description: "Информация по нашим Т-Чекам" },
+        { title: "Передать запрос в поддержку продаж", description: "Процедура чтобы передать вопрос в продажи. Не использовать для подключения мультирасчетов" },
+        { title: "Переход в админку ИЭ", description: "Процедура для перехода в админку ИЭ на клиенте" },
+        { title: "Цифровой рубль в интернет-эквайринге", description: "Информация про ЦР" },
+        { title: "Исламский интернет-эквайринг", description: "(。_。)" },
+        { title: "Изменить магазин ИЭ", description: "Можно пройти через Т-Кат или поиском процедуры. Изменение статуса магазина" },
+        { title: "MAX-shop", description: "Прием платежей через бота в Максе" },
+        { title: "Описание статусов платежей ИЭ", description: "Подробное описание статуса платежа, который отображается в ЛК ИЭ" }
+      ]
+    },
+    {
+      id: "templates",
+      title: "Шаблоны ответов",
+      type: "template",
+      items: [
+        {
+          title: "Задолженность по магазинам (таск рисков)",
+          channel: "Чат",
+          text: "Из-за возвратов у вас образовалась задолженность. Для разблокировки возвратов необходимо погасить долг и сообщить нам об этом. \n По состоянию на ДАТА задолженность составляет СУММА ₽. Возвраты временно заблокированы. \n Погасить задолженность можно: \n — за счёт входящих возмещений по Интернет-эквайрингу; \n — либо переводом на авансовый счёт. \n Реквизиты авансового счёта находятся в Личном кабинете Интернет-эквайринга: \n Перейдите в раздел «Магазины» и выберите магазин «НАЗВАНИЕ МАГАЗИНА». \n В правом интерфейсе вы увидите реквизиты в блоке «Для погашения долга». \n При переводе по реквизитам в назначении платежа укажите: «Перевод средств по договору № НОМЕР ДОГОВОРА от ДАТА ДОГОВОРА [sub 0000000]. НДС не облагается». \n После перевода, пожалуйста, направьте платежное поручение в чат — это ускорит разблокировку возвратов."
+        },
+        {
+          title: "Частичный возврат по кассе или через API Cancel",
+          channel: "Чат",
+          text: "Для проведения возврата необходимо предварительно отключить кассу, провести возврат, после чего подключить кассу обратно и сформировать чек коррекции, либо провести возврат по API с помощью метода Cancel: https://developer.tbank.ru/eacq/api/cancel \n Также клиент может при возврате в старом разделе операций добавить новую позицию с нужной суммой, затем выбрать эту позицию и осуществить по ней частичный возврат. Нужно выполнить эти действия: \n 1. Нажать кнопку «вернуть» в деталях операции; \n 2. После этого нажать кнопку «добавить товар»; \n 3. Заполнить данные по позиции чека, указав нужные «цена», «количество» и «сумма» для чека возврата — клиенту здесь нужно указать ту сумму, которую необходимо вернуть; \n 4. Нажать кнопку «добавить» после указания информации о позиции; \n 5. В списке с позициями чека клиенту нужно выбрать добавленную позицию и нажать кнопку «вернуть». \n Чтобы избежать данной ошибки в дальнейшем, при формировании заказа необходимо создавать позиции в чеке таким образом, чтобы цена и наименование товара не были одинаковыми у двух позиций одновременно."
+        },
+        {
+          title: "Перенос магазина",
+          channel: "Чат/Таск",
+          text: "Правильней будет сделать и для клиента это будет удобнее - сначала завести заявку на новой компании (без отключения старого магазина по прошлому ЮЛ), после перехода магазина в статус Тестирование платежей (в случае с Интернет-магазином) позвонить нам для ЛП для пропуска тестов и далее мы переведем магазин на риски (на проверку). При переводе магазина на риски нужно будет написать комментарий, что магазин переносится с такого-то ЮЛ. \n Важно, чтобы к этому моменту на сайте уже фигурировал новый ЮЛ в документах (политика конфиденциальности, контакты и тд). \n Магазин все равно будет проходить проверку, просто для клиента шаг выше упростит процесс - ему не нужно будет проходить тесты и давать рискам новую инфу для проверки. \n Что касается условий тарифных, то, к сожалению, тут не можем подсказать, т.к тарифам не занимаемся"
+        },
+        {
+          title: "Клиенту некорректно приходят нотификации по Подтверждённому заказу и Зарезервированному",
+          channel: "Чат",
+          text: "При одностадийной оплате сервис отправляет две нотификации: AUTHORIZED и CONFIRMED. Наш callback-сервис не гарантирует порядок отправки нотификаций в соответствии со сменой статусов. Также из-за сетевой задержки они могут доходить до обработчика в обратной последовательности — это может привести к некорректной смене статуса заказа на стороне интеграции. Рекомендуем настроить правило смены статусов на стороне интеграции. \n Подробнее о нотификациях: https://developer.tbank.ru/eacq/intro/developer/notification "
+        }
+      ]
+    },
+    {
+      id: "info",
+      title: "Интеграции",
+      type: "link",
+      items: [
+        { title: "Модули CMS", url: "https://developer.tbank.ru/eacq/modules", description: "Раздел с готовыми интеграциями" },
+        { title: "Скрипт интеграции", url: "https://developer.tbank.ru/eacq/intro/developer/setup_js/", description: "Обновлённый модуль" },
+        { title: "Интеграция API", url: "https://developer.tbank.ru/eacq/api", description: "Методы для API" },
+        { title: "Мобильное приложение", url: "https://developer.tbank.ru/eacq/scenarios/payments/mobile", description: "Интеграция WebView" },
+        { title: "Yclients", url: "https://support.yclients.ru/5-23-549--podklyuchenie-tinkoff-dlya-priema-platezhej/", description: "(Не наша) готовая интеграция с Yclients" },
+        { title: "AlfaCRM", url: "https://alfacrm.pro/usefull/integrations/aquiring/acquiring-t-bank", description: "(Не наша) готовая интеграция с AlfaCRM" },
+        { title: "LPmotor", url: "https://help.lpmotor.ru/article/1801", description: "(Не наша) готовая интеграция с LPmotor" },
+        { title: "Битрикс24", url: "https://www.bitrix24.ru/apps/app/salt.ekvayring_tinkoff/", description: "(Не наша) готовая интеграция с Битрикс24" },
+        { title: "Мой склад", url: "https://www.moysklad.ru/integratsii/apps/ms-tinkoff-acquiring-amgroup/", description: "(Не наша) готовая интеграция с Мой склад" }
+      ]
+    },
+    {
+      id: "Usefull_link",
+      title: "Полезные ссылки",
+      type: "link",
+      items: [
+        { title: "CloudKassir", url: "https://cloudkassir.ru/", description: "" },
+        { title: "CloudPayments", url: "https://cloudpayments.ru/", description: "" },
+        { title: "Иностранные карты CloudPayments", url: "https://cloudpayments.ru/payments/foreign-cards/", description: "" },
+        { title: "ИИ-чат по всей Вики", url: "https://search.t-tech.team/search", description: "" },
+        { title: "Конструктор политики обработки персональных данных", url: "https://tilda.cc/ru/privacy-generator/", description: "Решение не наше, можно предложить клиенту как альтернативу" },
+        { title: "Конструктор Ботов", url: "https://salebot.pro/", description: "SaleBot у них можно приобрести бота на разные нужды" },
+        { title: "Определить CMS сайта", url: "https://itrack.ru/whatcms/", description: "" },
+        { title: "CloudTips", url: "https://cloudtips.ru/", description: "Наше совместное решение с Клаудами по чаевым" },
+        { title: "Сертификаты Мин.Цифры", url: "https://www.gosuslugi.ru/landing/crt", description: "Как установить, поставить серты от МЦ" },
+        { title: "Кассы в Рокетр", url: "https://rocketr.ru/kassa", description: "Какие кассы можно подключить через Рокетр" },
+        { title: "Postman", url: "https://www.postman.com/", description: "" },
+        { title: "Подключение кассы на стороне GetCourse", url: "https://getcourse.ru/blog/349659#kassa", description: "" }
+      ]
+    },
+    {
+      id: "time_chanel",
+      title: "Тайм-каналы",
+      type: "link",
+      items: [
+        { title: "acq_incidents", url: "https://time.tbank.ru/tinkoff/channels/acq_incidents", description: "Инциденты ИЭ/ТЭ" },
+        { title: "VIP + Cloudpayments", url: "https://time.tbank.ru/tinkoff/channels/vip--cloudpayments", description: "Обращение к CloudPayments/CloudKassir" },
+        { title: "t-kassa_news", url: "https://time.tbank.ru/tinkoff/channels/t-kassa_news", description: "Новости отдела Т-Кассы" },
+        { title: "eacq_busdev and accounts", url: "https://time.tbank.ru/tinkoff/channels/accounts_products", description: "Обращение к продактам ИЭ и не только" },
+        { title: "VIP + риски (пушинг клиентов)", url: "https://time.tbank.ru/tinkoff/channels/vip--riski-pushing-klientov", description: "Пуш рисков" },
+        { title: "me_common", url: "https://time.tbank.ru/tinkoff/channels/me_common", description: "Канал М-сегмента" },
+        { title: "eacq_help_escalation", url: "https://time.tbank.ru/tinkoff/channels/eacq_help_escalation", description: "Пуш техников ИЭ" },
+        { title: "bms_ask", url: "https://time.tbank.ru/tinkoff/channels/bms_ask", description: "Изменение бренда, можно сделать через БЭК" },
+        { title: "pf-3-0_pilot", url: "https://time.tbank.ru/tinkoff/channels/pf-3-0_pilot", description: "Согласование по изменению ПФ ИЭ" },
+        { title: "t-kat-ask", url: "https://time.tbank.ru/tinkoff/channels/t-kat-ask", description: "Новости по новой админке Т-КАТ" }
+      ]
+    },
+    {
+      id: "faq",
+      title: "FAQ",
+      type: "faq",
+      items: [
+        { question: "Что делать если оплата по SberPay зависла?", answer: "Передаем техникам по ИЭ, используя процедуру «Претензия по Интернет-эквайрингу»." },
+        { question: "Как сформировать квитанцию по SberPay?", answer: "Автоматический такая квитанция не формируется, необходимо передать запрос по процедуре «Заказать справку»." },
+        { question: "Кто такой Агент?", answer: "Простыми словами агент - посредник между продавцом и покупателем. Получает за это комиссию, процент и т.д. Если нужно указать признак Агента, то нужно утончить у его бухгалтера/ФНС" },
+        { question: "Что такое холдирование (заморозка) платежа?", answer: "Схема платежа, когда клиент сначала блокирует деньги за покупку на карте покупателя и только потом списывает их. Доступна только до 7 дней." },
+        { question: "Как получить доступ к тестовой среде?", answer: "Нужно запросить у клиента IP с которого он направляет запросы и после передать запрос техникам по процедуре" },
+        {
+          question: "Как работает предавторизация на 30 дней?",
+          answer: "Предавторизация на 30 дней - это возможность клиентов провести холд на 30 дней, вместо 7 по стандарту. \n Доступно только клиентам из сегмента «Туризм». \n 1. Покупатель должен использовать карту МИР (допускается прямой ввод карты или платеж через TPay). \n 2. Платеж должен быть в рублях. \n 3. Платеж не должен быть рекуррентным. \n \n Подтверждать списание необходимо в течение 30 дней со дня авторизации, включая день авторизации. По истечении указанного срока подтвердить операцию не получится, а при попытке будет возникать ошибка «Срок подтверждения истек». \n Пример: предавторизация совершена 01.07.2025 - подтвердить её необходимо до конца дня 30.07.2025. \n \n По операциям, которые прошли как предавторизации, допускается проведение подтверждения (Confirm) на сумму, превышающую авторизованную сумму, но не более чем на 15%. \n Формула расчёта максимально возможной подтверждаемой суммы: \n (Cумма авторизации - cумма авторизационных отмен) * 1.15 \n В случае появления третьего знака после запятой – провести округление в меньшую сторону до двух знаков после запятой."
+        },
+        { question: "Как изменить счет для возмещений?", answer: "Информацию можно найти в процедуре «Изменение данных ИЭ» → «Реквизиты для перечисления»" },
+        { question: "Как подключить оплату в Telegram-боте?", answer: "У нас нет готового решения для интеграции с Telegram-ботами. Предлагаю два варианта: \n 1. Если у вас самописный бот. Вы можете настроить приём платежей через наше API. Для реализации может потребоваться помощь вашего разработчика. \n 2. Если бот приобретён в сервисе. Обратитесь в поддержку этого сервиса — они подскажут, как подключить платёжное решение." },
+        { question: "Как передать скидку в чеке?", answer: " На всех кассах, кроме Cloud Kassir, скидка уже должна быть заложена на стороне клиента — к нам в запросе должны приходить итоговые значения Price, Quantity, Amount. Произведение цены и количества/веса (Price * Quantity) должно быть равно общей сумме (Amount). \n Для Cloud Kassir скидка может быть учтена только в Amount — Price можно прописывать без скидки \n \n Промокоды и бонусы: \n При оплате бонусами для каждой позиции прописывается реальная полная стоимость в цене — Price. В объекте Payments нужно указать AdvancePayment (сумма оплаты бонусами) и Electronic (сумма, которую заплатил клиент)" },
+        { question: "Клиент просит выдать доступ к ОФД при интеграции через чеки от Т-Банк Бизнеса. Возможно ли это?", answer: "Доступ в такой интеграции не предоставляется клиентам. \n \nКлиент может запросить у Cloudkassir УПД (универсальный передаточный документ) — обратившись на почту" },
+        { question: "Что делать если не понимаешь что делать?", answer: "Вариантов много, один из самых простых спросить у ребят из твоей команды. \n \nТакже можешь обратиться к ИИ Nestor Search с описанием ситуации клиента, она подвязана к нашим БЗ и Вики, поэтому решение подскажет. \n \nЕсли нет понимания как работает процесс, то можно уточнить у техников через процедуре Претензия по Интернет-эквайрингу или написать на почту acq_help@tbank.ru с указанием, что для внутреннего разбора" }
+      ]
+    },
+    {
+      id: "token-gen",
+      title: "Генератор токена",
+      type: "tool"
+    }
+  ]
+};
+</script>
+
+<button class="menu-btn" id="menuBtn" type="button" aria-label="Открыть меню">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+</button>
+
+<div class="backdrop" id="backdrop"></div>
+
+<div class="layout" id="top">
+
+  <aside class="sidebar" id="sidebar" aria-label="Навигация и поиск">
+    <a class="brand" href="#top" aria-label="Т-Банк Бизнес — в начало страницы">
+      <img class="logo logo--light" id="logoLight" alt="Т-Банк Бизнес">
+      <img class="logo logo--dark" id="logoDark" alt="" aria-hidden="true">
+    </a>
+
+    <div class="search" id="searchBox">
+      <span class="search__icon" aria-hidden="true">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      </span>
+      <input type="search" id="searchInput" placeholder="Поиск…" autocomplete="off" aria-label="Поиск по материалам">
+      <button class="search__clear" id="searchClear" type="button" aria-label="Очистить поиск">×</button>
+    </div>
+
+    <div class="history" id="history" aria-label="История поиска"></div>
+
+    <nav class="side-nav" id="nav" aria-label="Разделы страницы"></nav>
+
+    <div class="sidebar__bottom">
+      <button class="icon-btn" id="themeToggle" type="button" aria-label="Переключить тему"></button>
+      <button class="icon-btn" id="coffeeBtn" type="button" aria-label="Кофе">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 8h13v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V8z"/>
+          <path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/>
+          <path d="M7 2.5c0 1 1 1.5 1 2.5M11 2.5c0 1 1 1.5 1 2.5M15 2.5c0 1 1 1.5 1 2.5"/>
+        </svg>
+      </button>
+    </div>
+  </aside>
+
+  <div class="content">
+    <main class="container" id="app"></main>
+
+    <footer class="footer">
+      <div class="container footer__inner">
+        <p>Материалы для скилл-команды М-Сегмента.</p>
+        <p>Собрал и навайбкодил Даня, ОС по доработке ко мне.</p>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<button class="totop" id="toTop" type="button" aria-label="Наверх">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  var root = document.documentElement;
+  var app = document.getElementById("app");
+  var nav = document.getElementById("nav");
+  var sidebar = document.getElementById("sidebar");
+  var menuBtn = document.getElementById("menuBtn");
+  var backdrop = document.getElementById("backdrop");
+  var searchBox = document.getElementById("searchBox");
+  var searchInput = document.getElementById("searchInput");
+  var searchClear = document.getElementById("searchClear");
+  var historyBox = document.getElementById("history");
+  var themeBtn = document.getElementById("themeToggle");
+  var coffeeBtn = document.getElementById("coffeeBtn");
+  var toast = document.getElementById("toast");
+  var toTop = document.getElementById("toTop");
+
+  var state = { query: "", history: [] };
+  var HISTORY_KEY = "ie_search_history";
+  var HISTORY_MAX = 5;
+
+  function esc(value) {
+    return String(value == null ? "" : value).replace(/[&<>"']/g, function (ch) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+    });
+  }
+
+  function norm(value) {
+    return String(value == null ? "" : value).toLowerCase().replace(/ё/g, "е");
+  }
+
+  function tokenize(text) {
+    return norm(text).split(/[^a-zа-я0-9]+/).filter(function (w) { return w.length > 1; });
+  }
+
+  function stem(word) {
+    return word.length > 4 ? word.slice(0, 4) : word;
+  }
+
+  function highlight(text, query) {
+    var out = esc(text);
+    if (!query) return out;
+    var words = tokenize(query);
+    if (!words.length) return out;
+    var pattern = words.map(function (w) {
+      return esc(w).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }).join("|");
+    if (!pattern) return out;
+    try {
+      return out.replace(new RegExp("(" + pattern + ")", "gi"), "<mark>$1</mark>");
+    } catch (e) {
+      return out;
+    }
+  }
+
+  function formatText(raw, query) {
+    var text = String(raw == null ? "" : raw);
+    var urlRe = /https?:\/\/[^\s<>"']+/g;
+    var out = "", last = 0, m;
+
+    while ((m = urlRe.exec(text)) !== null) {
+      var url = m[0], tail = "";
+      while (url && /[.,;:!?)\]»]/.test(url.slice(-1))) {
+        tail = url.slice(-1) + tail;
+        url = url.slice(0, -1);
+      }
+      out += highlight(text.slice(last, m.index), query);
+      if (url) {
+        out += '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(url) + "</a>";
+      }
+      out += esc(tail);
+      last = m.index + m[0].length;
+    }
+    out += highlight(text.slice(last), query);
+    return out;
+  }
+
+  function itemText(item) {
+    return [
+      item.title, item.description, item.text,
+      item.question, item.answer, item.channel, item.url
+    ].filter(Boolean).join(" ");
+  }
+
+  function plural(n) {
+    var a = Math.abs(n) % 100, b = a % 10;
+    if (a > 10 && a < 20) return "материалов";
+    if (b === 1) return "материал";
+    if (b >= 2 && b <= 4) return "материала";
+    return "материалов";
+  }
+
+  function scoreItem(item, queryWords) {
+    if (!queryWords.length) return 0;
+    var fields = [
+      { text: item.title || item.question || "", weight: 3 },
+      { text: item.description || item.answer || "", weight: 2 },
+      { text: item.text || "", weight: 1 },
+      { text: (item.url || "") + " " + (item.channel || ""), weight: 1 }
+    ];
+
+    var total = 0;
+    var matched = 0;
+
+    queryWords.forEach(function (qw) {
+      var qStem = stem(qw);
+      var found = false;
+      fields.forEach(function (f) {
+        if (found) return;
+        var tokens = tokenize(f.text);
+        for (var i = 0; i < tokens.length; i++) {
+          if (stem(tokens[i]) === qStem) {
+            total += f.weight;
+            found = true;
+            break;
+          }
+        }
+      });
+      if (found) matched++;
+    });
+
+    return matched === queryWords.length ? total : 0;
+  }
+
+  var sunIcon = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+  var moonIcon = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+
+  function applyTheme(theme) {
+    root.setAttribute("data-theme", theme);
+    themeBtn.innerHTML = theme === "dark" ? sunIcon : moonIcon;
+    themeBtn.setAttribute("aria-label", theme === "dark" ? "Включить светлую тему" : "Включить тёмную тему");
+  }
+
+  var savedTheme = null;
+  try { savedTheme = localStorage.getItem("theme"); } catch (e) {}
+  var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  applyTheme(savedTheme || (prefersDark ? "dark" : "light"));
+
+  themeBtn.addEventListener("click", function () {
+    var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    applyTheme(next);
+    try { localStorage.setItem("theme", next); } catch (e) {}
+  });
+
+  /* ── Тост ── */
+  var toastTimer = null;
+  function showToast(message, duration) {
+    toast.textContent = message;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      toast.classList.remove("show");
+    }, duration || 3000);
+  }
+
+  coffeeBtn.addEventListener("click", function () {
+    showToast("Кстати, кофе помогает от альцгеймера", 7000);
+  });
+
+  (function initLogos() {
+    var light = document.getElementById("logoLight");
+    var dark = document.getElementById("logoDark");
+    var brand = (typeof DATA !== "undefined" && DATA.brand) || {};
+
+    if (brand.logoLight) {
+      light.src = brand.logoLight;
+      light.addEventListener("error", function () { light.style.display = "none"; });
+    } else {
+      light.style.display = "none";
+    }
+    if (brand.logoDark) {
+      dark.src = brand.logoDark;
+      dark.addEventListener("error", function () { dark.style.display = "none"; });
+    } else {
+      dark.style.display = "none";
+    }
+  })();
+
+  function loadHistory() {
+    try {
+      var raw = localStorage.getItem(HISTORY_KEY);
+      state.history = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(state.history)) state.history = [];
+    } catch (e) {
+      state.history = [];
+    }
+  }
+
+  function saveHistory() {
+    try { localStorage.setItem(HISTORY_KEY, JSON.stringify(state.history)); } catch (e) {}
+  }
+
+  function pushHistory(query) {
+    var q = query.trim();
+    if (q.length < 2) return;
+    state.history = state.history.filter(function (h) { return norm(h) !== norm(q); });
+    state.history.unshift(q);
+    state.history = state.history.slice(0, HISTORY_MAX);
+    saveHistory();
+  }
+
+  function renderHistory() {
+    if (!state.history.length || state.query) {
+      historyBox.classList.remove("show");
+      historyBox.innerHTML = "";
+      return;
+    }
+    historyBox.innerHTML =
+      '<div class="history__head"><span>Недавние запросы</span>' +
+      '<button class="history__clear" type="button" id="historyClear">Очистить</button></div>' +
+      state.history.map(function (h) {
+        return '<button class="history__item" type="button" data-q="' + esc(h) + '">' + esc(h) + "</button>";
+      }).join("");
+    historyBox.classList.add("show");
+
+    historyBox.querySelectorAll(".history__item").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        searchInput.value = btn.getAttribute("data-q");
+        setQuery(searchInput.value, true);
+        searchInput.focus();
+      });
+    });
+    var clearBtn = document.getElementById("historyClear");
+    if (clearBtn) {
+      clearBtn.addEventListener("click", function () {
+        state.history = [];
+        saveHistory();
+        renderHistory();
+      });
+    }
+  }
+
+  var navLinks = [];
+  var activeId = null;
+
+  function buildNav() {
+    nav.innerHTML = DATA.sections.map(function (s) {
+      return '<a href="#' + esc(s.id) + '" data-id="' + esc(s.id) + '">' + esc(s.title) + "</a>";
+    }).join("");
+    navLinks = Array.prototype.slice.call(nav.querySelectorAll("a"));
+
+    navLinks.forEach(function (link) {
+      link.addEventListener("click", function () { closeSidebar(); });
+    });
+  }
+
+  function scrollSpy() {
+    var sections = app.querySelectorAll(".section");
+    var current = null;
+    var topOffset = 24;
+
+    for (var i = 0; i < sections.length; i++) {
+      if (sections[i].getBoundingClientRect().top <= topOffset + 40) current = sections[i].id;
+    }
+    if (sections.length && window.innerHeight + window.scrollY >= document.body.scrollHeight - 4) {
+      current = sections[sections.length - 1].id;
+    }
+    if (current === activeId) return;
+
+    activeId = current;
+    navLinks.forEach(function (link) {
+      var on = link.getAttribute("data-id") === current;
+      link.classList.toggle("active", on);
+      if (on && link.scrollIntoView) {
+        link.scrollIntoView({ block: "nearest" });
+      }
+    });
+  }
+
+  var spyTick = false;
+  window.addEventListener("scroll", function () {
+    if (spyTick) return;
+    spyTick = true;
+    requestAnimationFrame(function () { spyTick = false; scrollSpy(); });
+  }, { passive: true });
+  window.addEventListener("resize", scrollSpy);
+
+  function openSidebar() {
+    sidebar.classList.add("open");
+    backdrop.classList.add("show");
+  }
+  function closeSidebar() {
+    sidebar.classList.remove("open");
+    backdrop.classList.remove("show");
+  }
+  menuBtn.addEventListener("click", function () {
+    if (sidebar.classList.contains("open")) closeSidebar();
+    else openSidebar();
+  });
+  backdrop.addEventListener("click", closeSidebar);
+
+  toTop.addEventListener("click", function () {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+  window.addEventListener("scroll", function () {
+    toTop.classList.toggle("show", window.scrollY > 600);
+  }, { passive: true });
+
+  function cardLink(item, q) {
+    return '<a class="card card--link" href="' + esc(item.url) + '" target="_blank" rel="noopener noreferrer">' +
+      '<div class="card-head">' +
+        '<span class="card-title">' + highlight(item.title, q) + "</span>" +
+        '<span class="card-arrow" aria-hidden="true">↗</span>' +
+      "</div>" +
+      (item.description ? '<p class="card-desc">' + formatText(item.description, q) + "</p>" : "") +
+    "</a>";
+  }
+
+  /* Иконка копирования */
+  var copyIcon = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<rect x="9" y="9" width="11" height="11" rx="2"/>' +
+    '<path d="M5 15V5a2 2 0 0 1 2-2h8"/>' +
+  '</svg>';
+
+  function cardText(item, q) {
+    return '<div class="card">' +
+      '<div class="card-head">' +
+        '<span class="card-title">' + highlight(item.title, q) + "</span>" +
+        '<button class="copy-title-btn" type="button" title="Скопировать название" aria-label="Скопировать название" data-title="' + esc(item.title) + '">' +
+          copyIcon +
+        "</button>" +
+      "</div>" +
+      (item.description ? '<p class="card-desc">' + formatText(item.description, q) + "</p>" : "") +
+    "</div>";
+  }
+
+  function cardTemplate(item, q) {
+    return '<div class="card card--template">' +
+      '<div class="card-head">' +
+        '<span class="card-title">' + highlight(item.title, q) + "</span>" +
+        (item.channel ? '<span class="badge">' + highlight(item.channel, q) + "</span>" : "") +
+      "</div>" +
+      '<pre class="template-text">' + esc(item.text) + "</pre>" +
+      '<button class="copy-btn" type="button">Скопировать</button>' +
+    "</div>";
+  }
+
+  function faqItem(item, q, openAll) {
+    var question = item.question || item.title || "";
+    var answer = item.answer || item.description || "";
+    return '<details class="faq-item"' + (openAll ? " open" : "") + ">" +
+      "<summary>" + highlight(question, q) + "</summary>" +
+      '<div class="faq-answer">' + formatText(answer, q) + "</div>" +
+    "</details>";
+  }
+
+  function tokenToolHTML() {
+    return '<div class="token-gen">' +
+      '<div class="field">' +
+        '<label for="jsonInput">JSON-запрос</label>' +
+        '<textarea id="jsonInput" placeholder=\'{"TerminalKey": "MerchantTerminalKey", "Amount": 19200, "OrderId": "21050", "Description": "Подарочная карта на 2000 рублей"}\'></textarea>' +
+      "</div>" +
+      '<div class="field">' +
+        '<label for="password">Пароль терминала</label>' +
+        '<input type="text" id="password" placeholder="Введите пароль" autocomplete="off">' +
+      "</div>" +
+      '<div class="actions">' +
+        '<button class="btn-primary" id="genToken" type="button">Сгенерировать токен</button>' +
+      "</div>" +
+      '<div id="output" class="result" hidden></div>' +
+      '<details id="detailsWrap" hidden>' +
+        '<summary>Как посчитан токен</summary>' +
+        '<pre class="process" id="details"></pre>' +
+      "</details>" +
+    "</div>";
+  }
+
+  function bindTokenTool() {
+    var genBtn = document.getElementById("genToken");
+    var jsonInput = document.getElementById("jsonInput");
+    var passwordInput = document.getElementById("password");
+    var output = document.getElementById("output");
+    var detailsWrap = document.getElementById("detailsWrap");
+    var details = document.getElementById("details");
+    if (!genBtn) return;
+
+    genBtn.addEventListener("click", function () {
+      var jsonValue = jsonInput.value.trim();
+      var password = passwordInput.value;
+
+      function showError(msg) {
+        output.hidden = false;
+        output.innerHTML = '<span class="error">Ошибка: ' + esc(msg) + "</span>";
+        detailsWrap.hidden = true;
+      }
+
+      if (!jsonValue) return showError("Вставьте JSON-запрос.");
+      if (!password) return showError("Введите пароль терминала.");
+
+      var requestData;
+      try {
+        requestData = JSON.parse(jsonValue);
+      } catch (err) {
+        return showError("Некорректный JSON: " + err.message);
+      }
+
+      var flatData = {};
+      Object.keys(requestData).forEach(function (key) {
+        if (key === "Token") return;
+        var value = requestData[key];
+        if (typeof value !== "object" || value === null) {
+          flatData[key] = String(value);
+        }
+      });
+      flatData.Password = password;
+
+      var sortedKeys = Object.keys(flatData).sort();
+      var tokenString = sortedKeys.map(function (k) { return flatData[k]; }).join("");
+
+      if (!window.crypto || !window.crypto.subtle) {
+        return showError("Браузер не поддерживает Web Crypto API. Откройте файл в современном браузере (Chrome, Edge, Firefox) по протоколу https или localhost.");
+      }
+
+      var encoder = new TextEncoder();
+      var data = encoder.encode(tokenString);
+
+      crypto.subtle.digest("SHA-256", data).then(function (hashBuffer) {
+        var hashArray = Array.from(new Uint8Array(hashBuffer));
+        var hashHex = hashArray.map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+
+        requestData.Token = hashHex;
+        var updatedJson = JSON.stringify(requestData, null, 2);
+
+        output.hidden = false;
+        output.innerHTML =
+          "<strong>Token</strong>" + esc(hashHex) +
+          "<strong>JSON с токеном</strong><pre>" + esc(updatedJson) + "</pre>" +
+          '<button class="copy-btn" id="copyToken" type="button">Скопировать JSON</button>';
+
+        var copyBtn = document.getElementById("copyToken");
+        copyBtn.addEventListener("click", function () {
+          copyText(updatedJson, copyBtn);
+        });
+
+        var steps = "Отфильтрованные поля (без вложенных объектов):\n";
+        sortedKeys.forEach(function (k) { steps += k + ": " + flatData[k] + "\n"; });
+        steps += "\nКонкатенированная строка:\n" + tokenString;
+        steps += "\n\nХеш SHA-256 (hex):\n" + hashHex;
+
+        detailsWrap.hidden = false;
+        details.textContent = steps;
+      }).catch(function (err) {
+        showError("Не удалось посчитать хеш: " + err.message);
+      });
+    });
+  }
+
+  function sectionHTML(section, items, q, hasQuery) {
+    var html = '<section class="section" id="' + esc(section.id) + '">';
+    html += "<h2>" + highlight(section.title, q) + "</h2>";
+
+    if (section.type === "tool") {
+      html += tokenToolHTML();
+      return html + "</section>";
+    }
+
+    if (!items.length) {
+      html += '<p class="empty">' +
+        (hasQuery ? "В этом разделе нет совпадений." : "Материалы пока не добавлены.") +
+        "</p>";
+    } else if (section.type === "link") {
+      html += '<div class="cards">' + items.map(function (i) { return cardLink(i, q); }).join("") + "</div>";
+    } else if (section.type === "template") {
+      html += '<div class="cards cards--wide">' + items.map(function (i) { return cardTemplate(i, q); }).join("") + "</div>";
+    } else if (section.type === "faq") {
+      html += '<div class="faq">' + items.map(function (i) { return faqItem(i, q, !!hasQuery); }).join("") + "</div>";
+    } else {
+      html += '<div class="cards">' + items.map(function (i) { return cardText(i, q); }).join("") + "</div>";
+    }
+
+    return html + "</section>";
+  }
+
+  function bindCopyButtons() {
+    Array.prototype.forEach.call(app.querySelectorAll(".copy-btn"), function (btn) {
+      if (btn.id === "copyToken") return;
+      btn.addEventListener("click", function () {
+        var pre = btn.closest(".card") ? btn.closest(".card").querySelector(".template-text") : null;
+        copyText(pre ? pre.textContent : "", btn);
+      });
+    });
+
+    Array.prototype.forEach.call(app.querySelectorAll(".copy-title-btn"), function (btn) {
+      btn.addEventListener("click", function () {
+        copyText(btn.getAttribute("data-title") || "", btn, true);
+      });
+    });
+  }
+
+  /* Для кнопки-иконки при успехе показываем галочку, потом возвращаем иконку */
+  function copyText(text, btn, isIcon) {
+    var originalHTML = btn.innerHTML;
+
+    function done(ok) {
+      if (isIcon) {
+        btn.innerHTML = ok
+          ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>'
+          : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>';
+      } else {
+        btn.textContent = ok ? "Скопировано ✓" : "Не удалось скопировать";
+      }
+      btn.classList.toggle("copied", ok);
+      setTimeout(function () {
+        if (isIcon) btn.innerHTML = originalHTML;
+        else btn.textContent = originalHTML;
+        btn.classList.remove("copied");
+      }, 1600);
+    }
+
+    function fallback() {
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+        done(true);
+      } catch (e) {
+        done(false);
+      }
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  function render() {
+    var q = state.query;
+    var hasQuery = norm(q).length > 0;
+    var queryWords = tokenize(q);
+    var total = 0;
+    var parts = [];
+
+    DATA.sections.forEach(function (section) {
+      if (section.type === "tool") {
+        parts.push(sectionHTML(section, [], q, hasQuery));
+        return;
+      }
+
+      var items = Array.isArray(section.items) ? section.items : [];
+      var sectionMatches = hasQuery && norm(section.title).indexOf(norm(q)) !== -1;
+      var visible;
+
+      if (!hasQuery) {
+        visible = items;
+      } else if (sectionMatches) {
+        visible = items;
+      } else {
+        visible = items
+          .map(function (item) { return { item: item, score: scoreItem(item, queryWords) }; })
+          .filter(function (r) { return r.score > 0; })
+          .sort(function (a, b) { return b.score - a.score; })
+          .map(function (r) { return r.item; });
+      }
+
+      if (hasQuery && !sectionMatches && !visible.length) return;
+
+      total += visible.length;
+      parts.push(sectionHTML(section, visible, q, hasQuery));
+    });
+
+    var html = '<section class="hero">' +
+      "<h1>" + esc(DATA.heroTitle) + "</h1>" +
+      "<p>" + esc(DATA.heroSubtitle) + "</p>" +
+      "</section>";
+
+    if (hasQuery) {
+      html += '<div class="results">Найдено: <strong>' + total + "</strong> " + plural(total) +
+        " по запросу «" + esc(q) + '» <button class="results__clear" type="button" id="resetSearch">Сбросить</button></div>';
+      if (total === 0) {
+        html += '<div class="empty-state">Ничего не найдено. Попробуйте другое слово — например, «возврат», «тариф» или «касса».</div>';
+      }
+    }
+
+    html += parts.join("");
+    app.innerHTML = html;
+
+    bindCopyButtons();
+    bindTokenTool();
+
+    var reset = document.getElementById("resetSearch");
+    if (reset) reset.addEventListener("click", clearSearch);
+
+    scrollSpy();
+  }
+
+  var searchTimer = null;
+
+  function setQuery(value, commit) {
+    state.query = value;
+    searchBox.classList.toggle("has-value", value.length > 0);
+    renderHistory();
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(function () {
+      render();
+      if (commit) pushHistory(value);
+    }, 110);
+  }
+
+  function clearSearch() {
+    searchInput.value = "";
+    setQuery("");
+    searchInput.focus();
+  }
+
+  searchInput.addEventListener("input", function () { setQuery(searchInput.value.trim()); });
+  searchInput.addEventListener("focus", renderHistory);
+  searchInput.addEventListener("blur", function () {
+    setTimeout(renderHistory, 150);
+  });
+  searchClear.addEventListener("click", clearSearch);
+
+  searchInput.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") {
+      e.preventDefault();
+      clearSearch();
+      searchInput.blur();
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      pushHistory(searchInput.value);
+      renderHistory();
+    }
+  });
+
+  document.addEventListener("keydown", function (e) {
+    var tag = (document.activeElement && document.activeElement.tagName) || "";
+    var typing = /^(INPUT|TEXTAREA|SELECT)$/.test(tag);
+
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      searchInput.focus();
+      searchInput.select();
+    } else if (e.key === "/" && !typing) {
+      e.preventDefault();
+      searchInput.focus();
+    }
+  });
+
+  var closedBeforePrint = [];
+  window.addEventListener("beforeprint", function () {
+    closedBeforePrint = [];
+    Array.prototype.forEach.call(document.querySelectorAll(".faq-item:not([open])"), function (d) {
+      closedBeforePrint.push(d);
+      d.open = true;
+    });
+  });
+  window.addEventListener("afterprint", function () {
+    closedBeforePrint.forEach(function (d) { d.open = false; });
+    closedBeforePrint = [];
+  });
+
+  if (typeof DATA !== "undefined" && DATA && Array.isArray(DATA.sections)) {
+    if (DATA.heroTitle) document.title = DATA.heroTitle + " — материалы для команды";
+    loadHistory();
+    buildNav();
+    render();
+  }
+})();
+</script>
+
+</body>
+</html>
